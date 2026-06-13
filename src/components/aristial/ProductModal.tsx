@@ -78,7 +78,7 @@ export default function ProductModal({ perfume, isOpen, onClose }: ProductModalP
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto glass-strong"
+            className="relative w-full max-w-5xl max-h-[95dvh] overflow-y-auto glass-strong sm:rounded-sm"
             onClick={(e) => e.stopPropagation()}
             style={{ scrollbarWidth: 'thin' }}
           >
@@ -90,9 +90,9 @@ export default function ProductModal({ perfume, isOpen, onClose }: ProductModalP
               <X className="w-5 h-5" />
             </button>
 
-            <div className="grid md:grid-cols-2">
+            <div className="grid grid-cols-1 md:grid-cols-2">
               {/* Left: Image Gallery */}
-              <div className="relative p-8 sm:p-12 flex items-center justify-center bg-charcoal/30 min-h-[400px]">
+              <div className="relative p-6 sm:p-8 md:p-12 flex items-center justify-center bg-charcoal/30 min-h-[280px] sm:min-h-[350px] md:min-h-[450px]">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -102,7 +102,7 @@ export default function ProductModal({ perfume, isOpen, onClose }: ProductModalP
                   <img
                     src={perfume.image}
                     alt={perfume.name}
-                    className="max-w-[280px] max-h-[350px] object-contain drop-shadow-2xl"
+                    className="max-w-[200px] sm:max-w-[260px] max-h-[280px] sm:max-h-[340px] object-contain drop-shadow-2xl"
                   />
                   <div className="absolute inset-0 bg-gold/5 rounded-full blur-[80px]" />
                 </motion.div>
@@ -120,7 +120,7 @@ export default function ProductModal({ perfume, isOpen, onClose }: ProductModalP
               </div>
 
               {/* Right: Product Info */}
-              <div className="p-8 sm:p-12">
+              <div className="p-5 sm:p-8 md:p-12">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -129,7 +129,7 @@ export default function ProductModal({ perfume, isOpen, onClose }: ProductModalP
                   <p className="text-[10px] tracking-luxury text-gold/60 mb-2 font-medium">
                     {perfume.family}
                   </p>
-                  <h2 className="font-serif text-3xl sm:text-4xl text-pearl font-light mb-1">
+                  <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-pearl font-light mb-1">
                     {perfume.name}
                   </h2>
                   <p className="text-sm text-platinum/40 italic mb-4">

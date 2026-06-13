@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { useState, useCallback } from 'react';
 import { Perfume } from '@/lib/perfume-data';
 
-// Dynamic imports for code splitting and SSR avoidance
 const SmoothScroll = dynamic(() => import('@/components/aristial/SmoothScroll'), { ssr: false });
 const CustomCursor = dynamic(() => import('@/components/aristial/CustomCursor'), { ssr: false });
 const Navbar = dynamic(() => import('@/components/aristial/Navbar'), { ssr: false });
@@ -33,23 +32,21 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="cursor-luxury">
+    <main className="cursor-luxury bg-obsidian min-h-screen">
       <SmoothScroll>
         <CustomCursor />
         <Navbar />
-
-        {/* Hero */}
         <HeroSection />
 
         {/* Editorial Marquee */}
-        <div className="py-8 border-y border-gold/5 overflow-hidden">
+        <div className="py-5 sm:py-6 lg:py-8 border-y border-gold/5 overflow-hidden">
           <div className="flex whitespace-nowrap animate-[marquee_30s_linear_infinite]">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex items-center gap-8 mr-8">
+              <div key={i} className="flex items-center gap-6 sm:gap-8 mr-6 sm:mr-8">
                 {['Noir Absolu', 'Rose Éternelle', 'Ambre Royal', 'Oud Mystique', 'Velours Blanc', 'Sable Doré'].map((name) => (
-                  <span key={name} className="font-serif text-lg sm:text-xl text-platinum/10 font-light tracking-wide">
+                  <span key={`${name}-${i}`} className="font-serif text-base sm:text-lg lg:text-xl text-platinum/8 font-light tracking-wide">
                     {name}
-                    <span className="text-gold/20 ml-8">✦</span>
+                    <span className="text-gold/15 ml-6 sm:ml-8">✦</span>
                   </span>
                 ))}
               </div>
@@ -63,16 +60,9 @@ export default function Home() {
           `}</style>
         </div>
 
-        {/* Collection */}
         <CollectionShowcase onViewDetails={handleViewDetails} />
-
-        {/* Scent Notes Pyramid */}
         <ScentNotes />
-
-        {/* Ingredient Storytelling */}
         <IngredientStory />
-
-        {/* Fragrance Finder */}
         <FragranceFinder
           onAddToCart={(perfume) => {
             import('@/store/cart-store').then(({ useCartStore }) => {
@@ -87,14 +77,8 @@ export default function Home() {
           }}
           onViewDetails={handleViewDetails}
         />
-
-        {/* Membership */}
         <MembershipSection />
-
-        {/* Footer */}
         <Footer />
-
-        {/* Modals & Drawers */}
         <ProductModal
           perfume={selectedPerfume}
           isOpen={isModalOpen}
