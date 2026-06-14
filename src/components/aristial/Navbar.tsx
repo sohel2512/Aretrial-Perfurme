@@ -2,15 +2,25 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Heart, Search, Menu, X } from 'lucide-react';
+import { ShoppingBag, Heart, Search, Menu, X, User, LogOut, Shield, ChevronDown } from 'lucide-react';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlistStore } from '@/store/wishlist-store';
 
-export default function Navbar() {
+interface NavbarProps {
+  user: { name: string; email: string; role: string } | null;
+  onLoginClick: () => void;
+  onLogoutClick: () => void;
+  onAdminClick: () => void;
+}
+
+export default function Navbar({ user, onLoginClick, onLogoutClick, onAdminClick }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const toggleCart = useCartStore((s) => s.toggleCart);
   const itemCount = useCartStore((s) => s.getItemCount());
   const wishlistCount = useWishlistStore((s) => s.items.length);
@@ -22,6 +32,23 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Search API
+  useEffect(() => {
+    if (!searchQuery.trim()) return;
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const res = await fetch(`/api/products?search=${encodeURIComponent(searchQuery)}`);
+        if (res.ok) {
+          const data = await res.json();
+          setSearchResults(data.slice(0, 4));
+        }
+      } catch { /* ignore */ }
+      setIsSearching(false);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const navLinks = [
     { label: 'Collection', href: '#collection' },
@@ -73,7 +100,7 @@ export default function Navbar() {
           </a>
 
           {/* Right Nav */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4 sm:gap-5">
             {navLinks.slice(3).map((link) => (
               <a
                 key={link.href}
@@ -108,6 +135,61 @@ export default function Navbar() {
                 </span>
               )}
             </button>
+
+            {/* User Menu */}
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="flex items-center gap-1.5 text-platinum/60 hover:text-gold transition-colors duration-500"
+                >
+                  <div className="w-6 h-6 rounded-full border border-gold/30 flex items-center justify-center">
+                    <span className="text-[9px] text-gold font-medium">{user.name?.charAt(0) || 'U'}</span>
+                  </div>
+                  <ChevronDown className="w-3 h-3 hidden sm:block" />
+                </button>
+
+                <AnimatePresence>
+                  {isUserMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="absolute right-0 top-full mt-2 w-48 glass-strong border border-gold/10 py-2 z-50"
+                      onClick={() => setIsUserMenuOpen(false)}
+                    >
+                      <div className="px-4 py-2 border-b border-gold/5">
+                        <p className="text-[11px] text-pearl font-light truncate">{user.name}</p>
+                        <p className="text-[9px] text-platinum/30">{user.email}</p>
+                      </div>
+                      {user.role === 'admin' && (
+                        <button
+                          onClick={onAdminClick}
+                          className="w-full flex items-center gap-2 px-4 py-2.5 text-[11px] text-platinum/60 hover:text-gold hover:bg-gold/5 transition-all"
+                        >
+                          <Shield className="w-3.5 h-3.5" />
+                          Admin Dashboard
+                        </button>
+                      )}
+                      <button
+                        onClick={onLogoutClick}
+                        className="w-full flex items-center gap-2 px-4 py-2.5 text-[11px] text-platinum/60 hover:text-red-400 hover:bg-red-500/5 transition-all"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Sign Out
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <button
+                onClick={onLoginClick}
+                className="text-platinum/60 hover:text-gold transition-colors duration-500"
+              >
+                <User className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </motion.nav>
@@ -120,7 +202,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[200] bg-obsidian/90 backdrop-blur-xl flex items-start justify-center pt-32"
-            onClick={() => setIsSearchOpen(false)}
+            onClick={() => { setIsSearchOpen(false); setSearchQuery(''); setSearchResults([]); }}
           >
             <motion.div
               initial={{ y: -30, opacity: 0 }}
@@ -140,15 +222,45 @@ export default function Navbar() {
                   className="w-full bg-charcoal/80 border border-gold/20 rounded-none px-16 py-5 text-lg font-light text-platinum placeholder:text-muted-foreground focus:outline-none focus:border-gold/50 transition-colors"
                 />
                 <button
-                  onClick={() => setIsSearchOpen(false)}
+                  onClick={() => { setIsSearchOpen(false); setSearchQuery(''); setSearchResults([]); }}
                   className="absolute right-6 top-1/2 -translate-y-1/2 text-platinum/40 hover:text-gold transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground mt-4 tracking-wide-luxury">
-                Popular: Noir Absolu, Oud, Rose, Amber
-              </p>
+
+              {/* Search Results */}
+              {searchResults.length > 0 && (
+                <div className="mt-2 border border-gold/10 glass-strong">
+                  {searchResults.map((p: any) => (
+                    <a
+                      key={p.id}
+                      href="#collection"
+                      onClick={() => { setIsSearchOpen(false); setSearchQuery(''); }}
+                      className="flex items-center gap-4 p-4 hover:bg-gold/5 transition-colors border-b border-gold/5 last:border-0"
+                    >
+                      <div className="w-10 h-14 flex-shrink-0">
+                        <img src={p.image} alt={p.name} className="w-full h-full object-contain" />
+                      </div>
+                      <div>
+                        <p className="font-serif text-sm text-pearl">{p.name}</p>
+                        <p className="text-[10px] text-platinum/30">{p.family}</p>
+                      </div>
+                      <p className="ml-auto text-sm text-gold">${p.price}</p>
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              {!isSearching && searchQuery && searchResults.length === 0 && (
+                <p className="text-xs text-platinum/30 mt-4 text-center">No fragrances found</p>
+              )}
+
+              {!searchQuery && (
+                <p className="text-xs text-muted-foreground mt-4 tracking-wide-luxury">
+                  Popular: Noir Absolu, Oud, Rose, Amber
+                </p>
+              )}
             </motion.div>
           </motion.div>
         )}
@@ -183,6 +295,22 @@ export default function Navbar() {
                 {link.label}
               </motion.a>
             ))}
+            <div className="flex items-center gap-6 mt-4 pt-6 border-t border-gold/10">
+              {user ? (
+                <button onClick={() => { setIsMobileMenuOpen(false); onLogoutClick(); }} className="text-sm text-platinum/60 hover:text-gold transition-colors">
+                  Sign Out
+                </button>
+              ) : (
+                <button onClick={() => { setIsMobileMenuOpen(false); onLoginClick(); }} className="text-sm text-platinum/60 hover:text-gold transition-colors">
+                  Sign In
+                </button>
+              )}
+              {user?.role === 'admin' && (
+                <button onClick={() => { setIsMobileMenuOpen(false); onAdminClick(); }} className="text-sm text-platinum/60 hover:text-gold transition-colors">
+                  Admin
+                </button>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

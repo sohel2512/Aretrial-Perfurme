@@ -3,23 +3,32 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Minus, Plus, ShoppingBag, ArrowRight, Truck, Gift } from 'lucide-react';
 import { useCartStore, CartItem } from '@/store/cart-store';
-import { perfumes, Perfume } from '@/lib/perfume-data';
+import { Perfume, perfumes as fallbackPerfumes } from '@/lib/perfume-data';
+import { useState, useEffect } from 'react';
 
 interface CartDrawerProps {
   onViewDetails: (perfume: Perfume) => void;
+  onCheckout: () => void;
 }
 
-export default function CartDrawer({ onViewDetails }: CartDrawerProps) {
+export default function CartDrawer({ onViewDetails, onCheckout }: CartDrawerProps) {
   const { items, isOpen, setCartOpen, removeItem, updateQuantity, getTotal, clearCart } = useCartStore();
+  const [allProducts, setAllProducts] = useState<Perfume[]>([]);
   const total = getTotal();
   const freeShippingThreshold = 500;
   const shippingProgress = Math.min((total / freeShippingThreshold) * 100, 100);
   const isFreeShipping = total >= freeShippingThreshold;
   const remaining = freeShippingThreshold - total;
 
-  // Get "pairs perfectly with" recommendations
+  useEffect(() => {
+    fetch('/api/products')
+      .then(res => res.ok ? res.json() : [])
+      .then(setAllProducts)
+      .catch(() => {});
+  }, []);
+
   const cartIds = items.map((i) => i.id);
-  const recommendations = perfumes.filter((p) => !cartIds.includes(p.id)).slice(0, 2);
+  const recommendations = (allProducts.length > 0 ? allProducts : fallbackPerfumes).filter((p) => !cartIds.includes(p.id)).slice(0, 2);
 
   return (
     <AnimatePresence>
@@ -217,7 +226,10 @@ export default function CartDrawer({ onViewDetails }: CartDrawerProps) {
                   </div>
                 </div>
 
-                <button className="w-full btn-gold py-4 text-[11px] flex items-center justify-center gap-2">
+                <button
+                  onClick={() => { setCartOpen(false); onCheckout(); }}
+                  className="w-full btn-gold py-4 text-[11px] flex items-center justify-center gap-2"
+                >
                   Proceed to Checkout
                   <ArrowRight className="w-3 h-3" />
                 </button>

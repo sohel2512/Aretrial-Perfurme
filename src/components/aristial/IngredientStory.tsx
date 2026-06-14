@@ -1,10 +1,23 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ingredients } from '@/lib/perfume-data';
+import { ingredients as fallbackIngredients } from '@/lib/perfume-data';
 import { useRef, useState } from 'react';
 
-export default function IngredientStory() {
+interface Ingredient {
+  name: string;
+  image: string;
+  description: string;
+  origin: string;
+  note: 'top' | 'heart' | 'base';
+}
+
+interface IngredientStoryProps {
+  ingredients?: Ingredient[];
+}
+
+export default function IngredientStory({ ingredients: propIngredients }: IngredientStoryProps) {
+  const ingredients = propIngredients && propIngredients.length > 0 ? propIngredients : fallbackIngredients;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
 

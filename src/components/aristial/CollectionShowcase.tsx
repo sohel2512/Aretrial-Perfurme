@@ -2,15 +2,18 @@
 
 import { motion } from 'framer-motion';
 import { useRef } from 'react';
-import { perfumes, Perfume } from '@/lib/perfume-data';
+import { Perfume, perfumes as fallbackPerfumes } from '@/lib/perfume-data';
 import ProductCard from './ProductCard';
 
 interface CollectionShowcaseProps {
+  products: Perfume[];
+  loading?: boolean;
   onViewDetails: (perfume: Perfume) => void;
 }
 
-export default function CollectionShowcase({ onViewDetails }: CollectionShowcaseProps) {
+export default function CollectionShowcase({ products, loading, onViewDetails }: CollectionShowcaseProps) {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const displayProducts = products.length > 0 ? products : fallbackPerfumes;
 
   return (
     <section id="collection" ref={sectionRef} className="relative py-16 sm:py-24 lg:py-32 overflow-hidden">
@@ -47,7 +50,7 @@ export default function CollectionShowcase({ onViewDetails }: CollectionShowcase
       {/* Magazine Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 auto-rows-auto">
-          {perfumes.map((perfume, index) => (
+          {displayProducts.map((perfume, index) => (
             <ProductCard
               key={perfume.id}
               perfume={perfume}

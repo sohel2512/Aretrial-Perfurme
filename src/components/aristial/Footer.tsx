@@ -1,7 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Instagram, Twitter, Facebook, ArrowUp, Mail } from 'lucide-react';
+import { Instagram, Twitter, Facebook, ArrowUp, Mail, Check } from 'lucide-react';
+import { useState } from 'react';
 
 const footerLinks = {
   Collection: ['All Fragrances', 'New Arrivals', 'Limited Editions', 'Gift Sets', 'Travel Sizes'],
@@ -13,6 +14,36 @@ const footerLinks = {
 export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSubscribed(true);
+        setEmail('');
+      } else {
+        setError(data.error || 'Subscription failed');
+      }
+    } catch {
+      setError('Something went wrong');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -36,19 +67,27 @@ export default function Footer() {
             <p className="text-[11px] sm:text-[12px] text-platinum/30 font-light mb-5 sm:mb-8 px-4">
               Receive exclusive previews, early access to new releases, and invitations to private events.
             </p>
-            <div className="flex gap-0 max-w-sm sm:max-w-md mx-auto">
+            <form onSubmit={handleSubscribe} className="flex gap-0 max-w-sm sm:max-w-md mx-auto">
               <div className="flex-1 relative">
                 <Mail className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold/30" />
                 <input
                   type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email address"
                   className="w-full bg-charcoal/50 border border-gold/15 border-r-0 px-9 sm:px-12 py-3 sm:py-3.5 text-[11px] sm:text-[12px] text-pearl placeholder:text-platinum/20 focus:outline-none focus:border-gold/30 transition-colors font-light"
                 />
               </div>
-              <button className="btn-gold px-5 sm:px-6 py-3 sm:py-3.5 text-[9px] sm:text-[10px] whitespace-nowrap">
-                Subscribe
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-gold px-5 sm:px-6 py-3 sm:py-3.5 text-[9px] sm:text-[10px] whitespace-nowrap disabled:opacity-50 flex items-center gap-1.5"
+              >
+                {subscribed ? <><Check className="w-3 h-3" /> Subscribed</> : 'Subscribe'}
               </button>
-            </div>
+            </form>
+            {error && <p className="text-[10px] text-red-400/80 mt-2">{error}</p>}
           </motion.div>
         </div>
       </div>
